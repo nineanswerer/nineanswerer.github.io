@@ -1,6 +1,6 @@
 ---
 title: "30 万文件目录的 3D 可视化：从节点爆炸到可读结构"
-description: "StorageScope 的三维目录树为什么不做成文件总数的镜像，以及节点预算、LOD、标签避让和拾取如何共同服务结构阅读。"
+description: "用节点预算保住主要分支，按需展开细节，让复杂目录先可读、再可查。"
 date: 2026-11-01
 updated: 2026-11-05
 project: storagescope
@@ -27,6 +27,8 @@ StorageScope 的 3D 树回答一个明确问题：**当前目录如何分层，�
 节点预算就是这道边界。根路径、当前路径和重要分支优先显示，远处或更细的内容在需要时展开。预算只限制同屏信息量，扫描结果和底层数据保持完整。
 
 大目录验证同时检查扫描完整性与视图可操作性。
+
+<blockquote class="reading-decision"><p><strong>关键决策：</strong>节点预算只限制同时显示的信息，不改变扫描结果与原始目录。先看主要分支，再按需展开细节。</p></blockquote>
 
 <div class="decision-figures">
   <figure class="reading-figure">

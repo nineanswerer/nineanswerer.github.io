@@ -145,7 +145,12 @@ try {
   assert.ok((await page.locator('.hero-status').textContent())?.includes(homeSettings.status));
   assert.ok((await page.locator('.making-section').textContent())?.includes('v0.3.0-beta.2'));
   assert.equal(await page.locator('.making-links a[href="https://github.com/nineanswerer/StorageScope/releases/tag/v0.3.0-beta.2"]').count(), 1);
-  assert.ok((await page.locator('.journal-feature').textContent())?.includes('让目录变化在 3D 树里流动'));
+  assert.match((await page.locator('.journal-feature a').getAttribute('href')) ?? '', /^\/writing\/[^/]+\/$/);
+  assert.equal(await page.locator('.latest-changes li').count(), 3);
+  assert.equal(await page.locator('a[href="mailto:steamhua@126.com"]').count(), 1);
+  await page.locator('[data-copy-contact]').click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'steamhua@126.com');
+  assert.ok((await page.locator('[data-copy-feedback]').textContent())?.trim());
   await page.screenshot({ path: path.join(output, 'home-1440.png'), fullPage: true });
   checks.push('project-entry keyboard focus and live workspace summary');
 

@@ -7,6 +7,8 @@ export async function checkProjectGrowth({ page, browser, base, output, checks }
   const pause = page.locator('[data-sculpture-pause]');
   const canvas = page.locator('[data-sculpture-canvas]');
   const sculpture = page.locator('[data-sculpture]');
+  const archive = page.locator('#project-records');
+  const summary = archive.locator(':scope > summary');
   const picture = async () => createHash('sha256').update(await canvas.evaluate(element => element.toDataURL())).digest('hex');
   const wait = ms => page.waitForTimeout(ms);
   await page.goto(base, { waitUntil: 'networkidle' });
@@ -25,6 +27,8 @@ export async function checkProjectGrowth({ page, browser, base, output, checks }
   await pause.click(); await page.reload({ waitUntil: 'networkidle' });
   assert.equal(await sculpture.getAttribute('data-paused'), 'true', 'Pause choice should survive reload');
 
+  assert.equal(await archive.getAttribute('open'), null, 'Full archive is closed by default');
+  await summary.click();
   for (const width of [2560, 1440, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 }); await wait(80);
     const layout = await page.evaluate(() => {
@@ -53,6 +57,10 @@ export async function checkProjectGrowth({ page, browser, base, output, checks }
     if ([2560, 1440, 390].includes(width)) await page.locator('.manifesto').screenshot({ path: path.join(output, `growth-home-${width}.png`) });
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await summary.click();
+  await canvas.focus(); await canvas.press('Enter');
+  assert.equal(await summary.evaluate(el => el === document.activeElement), true, 'Enter opens the record reader and gives keyboard access');
+  await summary.click();
   await canvas.focus(); const original = await picture();
   await canvas.press('ArrowRight'); assert.notEqual(await picture(), original, 'Keyboard rotation should affect the actual drawing');
   await canvas.press('Home');
@@ -80,7 +88,12 @@ export async function checkProjectGrowth({ page, browser, base, output, checks }
   const camera = growthCamera(graph.branches.length, bounds.width, bounds.height);
   const targetBranch = graph.branches.findIndex(branch => branch.records.length === 1);
   const target = projectPoint(branchPoint(targetBranch, graph.branches.length, recordProgress(0, 1)), -.24, 0, bounds.width, bounds.height, camera);
+  await page.mouse.move(bounds.x + target.x, bounds.y + target.y);
+  assert.ok(await page.locator('[data-growth-tooltip]').isVisible(), 'An actual point shows its date and summary');
+  assert.equal(await page.locator('[data-growth-tooltip] time').getAttribute('datetime'), graph.branches[targetBranch].records[0].date);
+  assert.equal(await archive.getAttribute('open'), null, 'Hover alone must not expand the archive');
   await page.mouse.click(bounds.x + target.x, bounds.y + target.y);
+  assert.equal(await archive.getAttribute('open'), '', 'Point activation opens the archive');
   assert.equal(await page.locator('[data-growth-project-link]').textContent(), graph.branches[targetBranch].title, 'Clicking a rendered node should select its real record');
   assert.equal(await sculpture.getAttribute('data-paused'), 'true', 'Reading a node should pause rotation');
 
@@ -101,6 +114,8 @@ export async function checkProjectGrowth({ page, browser, base, output, checks }
   await page.locator('[data-growth-title]').click();
   assert.equal(new URL(page.url()).pathname, previous.url, 'The selected record should navigate to its actual article or project');
   await page.goto(base, { waitUntil: 'networkidle' });
+  await summary.click();
+  await page.locator(`[data-growth-project="${historyBranch}"]`).click();
   await page.locator('[data-growth-project-link]').click();
   assert.equal(new URL(page.url()).pathname, graph.branches[historyBranch].url, 'Project entry should navigate');
   await page.goto(base, { waitUntil: 'networkidle' });
@@ -122,6 +137,7 @@ export async function checkProjectGrowth({ page, browser, base, output, checks }
   const offscreen = await picture(); await wait(200); assert.equal(await picture(), offscreen);
   await page.goto(base, { waitUntil: 'networkidle' });
   if (await sculpture.getAttribute('data-paused') === 'false') await pause.click();
+  await summary.click();
   await page.locator('.growth-records-index summary').click();
   const recordLink = page.locator('[data-growth-record]').first();
   const recordUrl = await recordLink.getAttribute('href');
@@ -132,6 +148,7 @@ export async function checkProjectGrowth({ page, browser, base, output, checks }
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const phone = await mobile.newPage();
   await phone.goto(base, { waitUntil: 'networkidle' });
+  await phone.locator('#project-records > summary').tap();
   await phone.locator('[data-growth-project="1"]').tap();
   assert.equal(await phone.locator('[data-growth-project="1"]').getAttribute('aria-pressed'), 'true');
   await phone.locator('[data-sculpture-canvas]').scrollIntoViewIfNeeded();
@@ -158,6 +175,7 @@ export async function checkProjectGrowth({ page, browser, base, output, checks }
     const reader = await fallback.newPage(); await reader.goto(base, { waitUntil: 'networkidle' });
     assert.ok(await reader.locator('.sculpture-fallback').isVisible(), `${mode} needs the static project drawing`);
     assert.equal(await reader.locator('.sculpture-controls').isVisible(), false);
+    await reader.locator('#project-records > summary').click();
     await reader.locator('.growth-records-index summary').click();
     assert.ok(await reader.locator('[data-growth-record]').first().isVisible());
     await reader.locator('[data-growth-record]').first().click();

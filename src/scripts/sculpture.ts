@@ -55,6 +55,22 @@ export function mountSculpture(root: HTMLElement) {
   let activeBranch = Math.max(0, graph.branches.findIndex(branch => branch.records.at(-1)?.date === graph.latest));
   let activeRecord = graph.branches[activeBranch].records.length - 1;
   let hits: Hit[] = [];
+  const tooltip = root.querySelector<HTMLElement>('[data-growth-tooltip]')!;
+  const tipDate = tooltip.querySelector('time')!;
+  const tipTitle = tooltip.querySelector('strong')!;
+  const tipCopy = tooltip.querySelector('span')!;
+  const archive = root.querySelector<HTMLDetailsElement>('#project-records')!;
+  function showTip(hit?: Hit) {
+    tooltip.hidden = !hit;
+    if (!hit) return;
+    const item = graph.branches[hit.branch].records[hit.record];
+    tipDate.textContent = item.date; tipDate.dateTime = item.date;
+    tipTitle.textContent = item.title; tipCopy.textContent = item.description;
+    const { offsetWidth: w, offsetHeight: h } = tooltip;
+    const top = hit.y >= h + 21 ? hit.y - h - 13 : Math.min(height - h - 7, hit.y + 14);
+    tooltip.style.left = Math.max(8, Math.min(width - w - 8, hit.x - w / 2)) + 'px';
+    tooltip.style.top = Math.max(7, top) + 'px';
+  }
 
   function surface(branch: number, t: number, side: number, spread: number) {
     const centre = branchPoint(branch, graph.branches.length, t, spread);
@@ -121,6 +137,14 @@ export function mountSculpture(root: HTMLElement) {
     const glow = ctx.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, width * .42);
     glow.addColorStop(0, '#c6d0dd09'); glow.addColorStop(1, '#c6d0dd00');
     ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);
+    // Highlight once per branch, not per face, to keep the effect cheap.
+    ctx.save(); ctx.beginPath();
+    for (let i = 0; i <= 32; i++) {
+      const p = project(branchPoint(activeBranch, graph.branches.length, i / 32, expanded));
+      if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y);
+    }
+    ctx.strokeStyle = '#dafa8840'; ctx.lineWidth = 2.4;
+    ctx.shadowColor = '#dafa88'; ctx.shadowBlur = 11; ctx.stroke(); ctx.restore();
     vertices.forEach(vertex => {
       vertex.screen = project(mix(vertex.compact, vertex.spread, expanded));
       vertex.lightNormal = rotatePoint(mix(vertex.normal, vertex.spreadNormal, expanded), rotationX, rotationY);
@@ -139,10 +163,12 @@ export function mountSculpture(root: HTMLElement) {
       const r = (selected ? 69 : 41) + light * (selected ? 141 : 137) + specular * 104;
       const g = (selected ? 62 : 48) + light * (selected ? 129 : 145) + specular * 106;
       const b = (selected ? 47 : 59) + light * (selected ? 100 : 154) + specular * 108;
+      ctx.globalAlpha = selected ? 1 : .82;
       ctx.beginPath(); face.points.forEach((p, i) => { if (!i) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); }); ctx.closePath();
       ctx.fillStyle = `rgb(${Math.min(255, r)|0},${Math.min(255, g)|0},${Math.min(255, b)|0})`; ctx.fill();
       ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = .3; ctx.stroke();
     }
+    ctx.globalAlpha = 1;
     hits = graph.branches.flatMap((branch, branchIndex) => visibleGrowthRecords(branch).map(({ index, progress }) => ({
       ...project(branchPoint(branchIndex, graph.branches.length, progress, expanded)), branch: branchIndex, record: index,
     })));
@@ -151,13 +177,13 @@ export function mountSculpture(root: HTMLElement) {
       const item = graph.branches[hit.branch].records[hit.record];
       const selected = hit.branch === activeBranch && hit.record === activeRecord;
       const latest = item.date === graph.latest;
-      const radius = item.kind === '里程碑' ? 3.8 : 2.5;
+      const radius = selected ? 4.6 : item.kind === '里程碑' ? 3.8 : 2.5;
       if (selected || hits.indexOf(hit) === hovered || (latest && pulse)) {
         ctx.beginPath(); ctx.arc(hit.x, hit.y, radius + 5 + (latest ? pulse * 2 : 0), 0, TAU);
         ctx.strokeStyle = selected ? '#e8d6a4aa' : '#e8d6a455'; ctx.lineWidth = .8; ctx.stroke();
       }
-      ctx.shadowColor = latest ? '#e3cfa2' : '#dce5ef'; ctx.shadowBlur = latest ? 12 : 0;
-      ctx.beginPath(); ctx.arc(hit.x, hit.y, radius, 0, TAU); ctx.fillStyle = latest ? '#f1dfb5' : '#d4dce5'; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.shadowColor = selected ? '#dafa88' : latest ? '#e3cfa2' : '#dce5ef'; ctx.shadowBlur = selected ? 15 : latest ? 9 : 0;
+      ctx.beginPath(); ctx.arc(hit.x, hit.y, radius, 0, TAU); ctx.fillStyle = selected ? '#e7ffab' : latest ? '#f1dfb5' : '#d4dce5'; ctx.fill(); ctx.shadowBlur = 0;
     });
     // Numbered tips correspond to the stationary project buttons beneath the canvas.
     const labels: { x: number; y: number }[] = [];
@@ -169,7 +195,7 @@ export function mountSculpture(root: HTMLElement) {
       labels.push(label);
       ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.lineTo(label.x, label.y); ctx.strokeStyle = '#7389b55c'; ctx.lineWidth = .7; ctx.stroke();
       ctx.font = '13px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = index === activeBranch ? '#e8d6aa' : '#b4bdc9'; ctx.fillText(String(index + 1).padStart(2, '0'), label.x, label.y);
+      ctx.fillStyle = index === activeBranch ? '#dafa88' : '#a3aebd'; ctx.fillText(String(index + 1).padStart(2, '0'), label.x, label.y);
     });
     root.classList.add('is-rendered');
     dirty = false;
@@ -242,7 +268,7 @@ export function mountSculpture(root: HTMLElement) {
     start();
   }), { signal });
   canvas.tabIndex = 0;
-  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home');
+  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home Enter');
   canvas.addEventListener('keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     switch (event.key) {
@@ -251,6 +277,9 @@ export function mountSculpture(root: HTMLElement) {
       case 'ArrowUp': rotationX = Math.min(GROWTH_PITCH_LIMIT, rotationX + .12); break;
       case 'ArrowDown': rotationX = Math.max(-GROWTH_PITCH_LIMIT, rotationX - .12); break;
       case 'Home': rotationX = -.24; rotationY = 0; break;
+      case 'Enter':
+        event.preventDefault(); archive.open = true;
+        archive.querySelector('summary')?.focus(); return;
       default: return;
     }
     event.preventDefault(); paused = true; stop(); updatePause(); render();
@@ -268,7 +297,7 @@ export function mountSculpture(root: HTMLElement) {
       const dx = event.clientX - pointer.x, dy = event.clientY - pointer.y;
       if (!pointer.moved && Math.hypot(dx, dy) > 6 && (!pointer.touch || Math.abs(dx) > Math.abs(dy))) {
         pointer.moved = true; canvas.setPointerCapture(event.pointerId); canvas.classList.add('is-dragging');
-        hovered = -1; canvas.title = ''; canvas.style.cursor = 'grabbing'; paused = true; updatePause();
+        hovered = -1; showTip(); canvas.style.cursor = 'grabbing'; paused = true; updatePause();
       }
       if (pointer.moved) {
         const rotation = dragGrowth(rotationX, rotationY, event.clientX - pointer.lastX, event.clientY - pointer.lastY, pointer.span);
@@ -278,17 +307,15 @@ export function mountSculpture(root: HTMLElement) {
       }
     } else if (finePointer.matches) {
       const hit = pick(event.clientX, event.clientY);
-      if (hit !== hovered) { hovered = hit; render(); }
+      if (hit !== hovered) { hovered = hit; render(); showTip(hits[hit]); }
       canvas.style.cursor = hit >= 0 ? 'pointer' : 'grab';
-      const target = hits[hit];
-      canvas.title = target ? `${graph.branches[target.branch].title} · ${graph.branches[target.branch].records[target.record].title}` : '拖动或用方向键旋转，轻点节点查看记录';
     }
   }, { signal });
   function release(event: PointerEvent) {
     if (!pointer || pointer.id !== event.pointerId) return;
     if (event.type === 'pointerup' && !pointer.moved) {
       const hit = hits[pick(event.clientX, event.clientY, pointer.touch)];
-      if (hit) choose(hit.branch, hit.record);
+      if (hit) { archive.open = true; choose(hit.branch, hit.record); showTip(); }
     }
     if (pointer.moved) render();
     pointer = undefined; canvas!.classList.remove('is-dragging');
@@ -299,7 +326,7 @@ export function mountSculpture(root: HTMLElement) {
   canvas.addEventListener('pointerup', release, { signal });
   canvas.addEventListener('pointercancel', release, { signal });
   canvas.addEventListener('lostpointercapture', release, { signal });
-  canvas.addEventListener('pointerleave', () => { engaged = false; hovered = -1; render(); start(); }, { signal });
+  canvas.addEventListener('pointerleave', () => { engaged = false; hovered = -1; showTip(); render(); start(); }, { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); }, { signal });
   reduced.addEventListener('change', () => {
     paused = reduced.matches || !!connection?.saveData || (userPaused ?? !autoplay);

@@ -1,0 +1,49 @@
+---
+interface Props { kind: 'translation' | 'extraction' | 'flow' }
+const { kind } = Astro.props;
+const copy = {
+  translation: { title: 'LOCALIZATION', label: '本地化流程示意：同一 JSON 键从英文变为中文，命中时示例显示 cache_hit: true。' },
+  extraction: { title: 'RESOURCE TREE', label: '资源树示意：按路径提取贴图，遇到同名文件时标出冲突。' },
+  flow: { title: 'RUN LOG', label: '执行流程示意：先执行，再判定结果，失败时保留现场快照。' },
+}[kind];
+---
+<div class:list={['tool-slice', kind]} role="img" aria-label={copy.label}>
+  <div class="slice-top" aria-hidden="true"><span><b></b>{copy.title}</span><span>流程示意</span></div>
+  {kind === 'translation' ?
+    <div class="slice-payload split" aria-hidden="true">
+      <div class="snippet"><span>SOURCE JSON</span><code>"ui.ready":<br /> "Ready"</code></div>
+      <div class="snippet"><span>LOCALIZED JSON</span><code>"ui.ready":<br /> <em>"就绪"</em></code></div>
+      <div class="cache"><i>↳</i> cache_hit: <em>true</em></div>
+    </div> : kind === 'extraction' ?
+    <div class="slice-payload tree" aria-hidden="true">
+      <code><em>assets/</em><br />└─ textures/<br />&nbsp;&nbsp;&nbsp;├─ block/stone.png<br />&nbsp;&nbsp;&nbsp;└─ item/torch.png</code>
+      <div class="conflict"><span>冲突</span><b>同路径 · 待确认</b></div>
+    </div> :
+    <div class="slice-payload steps" aria-hidden="true">
+      <span>执行</span><b>→</b><span>判定</span><b>→</b><span>现场快照</span>
+    </div>
+  }
+</div>
+<style>
+  .tool-slice { --slice-accent: #dafa88; color: #eaf0e8; background: #171f1b; border: 1px solid #60735b; border-radius: 8px; min-width: 0; font: 11px/1.5 var(--mono,monospace); box-shadow: 0 15px 42px #0004; overflow: hidden; }
+  .tool-slice:not(.flow) { width: min(81%,510px); position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+  .slice-top { display: flex; justify-content: space-between; gap: .5rem; align-items: center; background: #222d25; color: #c7d8bf; border-bottom: 1px solid #40513c; padding: 8px 12px; font-size: 9px; letter-spacing: .08em; }
+  .slice-top b { display: inline-block; width: 5px; height: 5px; margin-right: 7px; border-radius: 50%; background: var(--slice-accent); box-shadow: 0 0 6px #dafa8870; vertical-align: 2px; }
+  .slice-payload { padding: clamp(9px,2vw,24px); }
+  .slice-payload code { font: inherit; }
+  .split { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(5px,1vw,12px); }
+  .snippet { border: 1px solid #3a4b38; background: #111812; padding: clamp(5px,1vw,12px); min-width: 0; }
+  .snippet span { display: block; color: #afc2a6; letter-spacing: .02em; margin-bottom: 4px; font-size: clamp(7px,.8vw,11px); }
+  .cache { grid-column: 1/-1; padding-top: 4px; color: #c7d8bf; }
+  .cache i { font-style: normal; color: var(--slice-accent); }
+  .tool-slice em { color: var(--slice-accent); font-style: normal; }
+  .tree { display: grid; gap: 8px; }
+  .conflict { display: flex; align-items: center; gap: .55rem; color: #dae8d6; }
+  .conflict span { padding: 0 4px; color: var(--slice-accent); border: 1px solid #85995d; border-radius: 2px; }
+  .conflict b { font-weight: 400; }
+  .steps { display: grid; grid-template-columns: 1fr auto 1fr auto 1.4fr; align-items: center; gap: 4px; padding: 10px 9px; }
+  .steps span { padding: .25em .2em; border: 1px solid #485d41; text-align: center; line-height: 1.25; }
+  .steps span:last-child { color: var(--slice-accent); border-color: #85995d; }
+  .steps b { color: var(--slice-accent); font-weight: 400; }
+  @media (max-width:720px) { .tool-slice.flow { grid-column: 2/-1; grid-row: 2; } }
+</style>

@@ -6,7 +6,7 @@ export const site = {
   url: 'https://nineanswerer.github.io',
   github: 'https://github.com/nineanswerer',
   repository: 'https://github.com/nineanswerer/nineanswerer.github.io',
-  email: '',
+  email: 'steamhua@126.com',
 };
 
 export const navigation = [

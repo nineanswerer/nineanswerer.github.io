@@ -8,10 +8,21 @@ export async function getStaticPaths() {
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 const { post } = Astro.props;
+function minutes(body=''){
+  let fence: string | null = null;
+  const text=body.split('\n').filter(line=>{
+    const marker=line.match(/^\s*(`{3,}|~{3,})/u)?.[1];
+    if(marker && (!fence || marker[0]===fence[0] && marker.length>=fence.length)){fence=fence?null:marker;return false;}
+    return !fence;
+  }).join('\n').replace(/<[^>]+>|https?:\/\/[^\s)]+/g,' ');
+  const han=text.match(/\p{Script=Han}/gu)?.length??0, words=text.match(/[A-Za-z0-9]+(?:['\u2019-][A-Za-z0-9]+)*/g)?.length??0;
+  return Math.max(1,Math.ceil(han/350+words/220));
+}
+const readingMinutes = minutes(post.body);
 const { Content, headings } = await render(post);
 const projects = post.data.project ? await getPublishedProjects() : [];
 const relatedProject = projects.find((project) => project.id === post.data.project);
 ---
-<ArticleLayout title={post.data.title} description={post.data.description} date={post.data.date} updated={post.data.updated} tags={post.data.tags} headings={headings} relatedProject={relatedProject}>
+<ArticleLayout title={post.data.title} description={post.data.description} date={post.data.date} updated={post.data.updated} tags={post.data.tags} headings={headings} relatedProject={relatedProject} readingMinutes={readingMinutes}>
   <Content />
 </ArticleLayout>
