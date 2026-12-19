@@ -24,6 +24,8 @@ for (const [file, html] of documents) {
   for (const [, value] of references) {
     const url = new URL(value, pageUrl);
     if (url.origin !== origin) continue;
+    // Same GitHub Pages hostname, but a separate independently deployed game repository.
+    if (url.href === new URL("/solaris-drift-starpost/", origin).href) continue;
     const pathname = decodeURIComponent(url.pathname);
     let target = path.resolve(dist, '.' + pathname, pathname.endsWith('/') ? 'index.html' : '');
     assert.ok(target.startsWith(dist), `Resource escapes build directory: ${value}`);

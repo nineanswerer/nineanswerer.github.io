@@ -1,8 +1,14 @@
 ---
 title: "现在"
 description: "九术当前正在制作、整理和准备补全的工作。"
-updated: 2026-11-13
+updated: 2026-12-19
 ---
+
+## 近期上线：《苍穹跃迁：最后一班星邮》
+
+把飞行原型整理成约 80 秒的网页星邮航程，保留无尽飞行。最新一轮验收处理了分路预告、青环补位、破障提示与窄屏结算，开场独立为可点击或上滑的晨光封面。
+
+[项目与玩法](/projects/solaris-drift-starpost/) · [开发复盘](/writing/solaris-drift-flight-review/) · [在线试玩](https://nineanswerer.github.io/solaris-drift-starpost/)
 
 ## 近期完成：StorageScope 3D 实时工作区开发预览
 
