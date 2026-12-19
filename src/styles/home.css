@@ -405,3 +405,29 @@ html:has(.experimental-page) { scroll-padding-top: 108px; }
 @media (max-width:500px) {
   .about-links { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; }
 }
+
+@media (max-width: 500px) {
+  .experimental-page .footer-wordmark {
+    padding-inline: 12px;
+    font-size: clamp(28px, 12.5vw, 62px);
+    gap: .12em;
+  }
+
+  .about-statement .about-mail button {
+    color: #fff;
+    border-color: #ffffffb3;
+  }
+
+  .about-statement .about-mail button:is(:hover, :focus-visible) {
+    color: #D0E860;
+    border-color: #D0E860;
+    outline-color: #D0E860;
+  }
+
+  .project-art[href="/projects/solaris-drift-starpost/"] .art-caption {
+    padding: 3px 7px;
+    color: #fff;
+    background: #0b1220de;
+    border-radius: 2px;
+  }
+}

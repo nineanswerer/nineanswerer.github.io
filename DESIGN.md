@@ -9,3 +9,5 @@ Atlas 调整：33° 俯倾，卡片步距 13%，活动层相对前版右移 13px
 
 ### Mobile portfolio (up to 768 CSS px)
 Keep the desktop layout and Atlas motion above 768px. On phones and portrait tablets, the header uses a native disclosure with a full-width list of numbered links; search, theme, and menu each get a 44px hit area. Atlas uses an untransformed single-column stack, the same six project links and records, a lime selected border, and 44px-high index buttons. Expanded cards get more vertical whitespace. There is no idle animation on mobile, so its pause button is not shown. The oversized headline scales continuously and may wrap; the marquee clips only its own track. Illustrative JSON, paths, and workflow nodes can wrap; long code and tables in articles scroll inside their own blocks. Reading and contact links use 44px minimum hit areas on mobile.
+
+At 500px and under, fit the decorative footer wordmark inside 12px side padding. Use white on the About copy control with #D0E860 for hover and keyboard focus. On the Solaris card only, back the editorial badge with dark translucent ink so the text stays legible over the cover.
