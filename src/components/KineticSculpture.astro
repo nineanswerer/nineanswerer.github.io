@@ -1,5 +1,5 @@
 ---
-import { branchPoint, growthCamera, projectPoint, visibleGrowthRecords, type GrowthGraph } from '../project-growth';
+import { visibleGrowthRecords, type GrowthGraph } from '../project-growth';
 import '../styles/growth.css';
 interface Props { enabled?: boolean; autoplay?: boolean; graph: GrowthGraph }
 const { enabled = true, autoplay = true, graph } = Astro.props;
@@ -10,41 +10,49 @@ const initial = graph.branches.reduce((latest, branch, index) => {
 }, undefined as { branch: number; record: number } | undefined);
 const activeBranch = initial && graph.branches[initial.branch];
 const activeRecord = activeBranch && activeBranch.records[initial!.record];
-const camera = growthCamera(graph.branches.length, 640, 460);
-const point = (branch: number, t: number) => projectPoint(branchPoint(branch, graph.branches.length, t), -.24, 0, 640, 460, camera);
-const path = (branch: number) => Array.from({ length: 81 }, (_, i) => {
-  const p = point(branch, i / 80); return `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-}).join(' ');
 ---
-<div class="growth-workspace" data-sculpture={enabled && graph.branches.length ? '' : undefined} data-autoplay={autoplay} data-growth={JSON.stringify(graph)}>
-  <figure class="kinetic-sculpture" aria-labelledby="sculpture-caption">
+<div class="growth-workspace" data-glass-atlas={enabled && graph.branches.length ? '' : undefined} data-autoplay={String(autoplay)} data-growth={JSON.stringify(graph)} data-selected={initial?.branch ?? 0}>
+  <figure class="kinetic-sculpture atlas-glass" aria-labelledby="sculpture-caption">
     <div class="growth-heading"><span>PROJECT ATLAS / 项目轨迹</span><span>{String(graph.branches.length).padStart(2, '0')} 个项目 · {graph.latest && <time datetime={graph.latest}>{graph.latest}</time>}</span></div>
-    <div class="sculpture-stage">
-      <svg class="sculpture-fallback" viewBox="0 0 640 460" aria-hidden="true">
-        {graph.branches.map((branch, index) => <g>
-          <path d={path(index)} fill="none" stroke={index === initial?.branch ? '#dafa88' : '#b8c3d2'} opacity={index === initial?.branch ? 1 : .82} stroke-width={index === initial?.branch ? 3.4 : 2.8} stroke-linecap="round" />
-          {visibleGrowthRecords(branch).map(({ record, progress }) => {
-            const p = point(index, progress);
-            return <circle cx={p.x} cy={p.y} r={record.date === graph.latest ? 4 : 2.5} fill={record.date === graph.latest ? '#e5d3a3' : '#dce5ef'} />;
-          })}
-          <text x={point(index, 1).x + 12} y={point(index, 1).y} fill="#dce5ef" font-size="16">{String(index + 1).padStart(2, '0')}</text>
-        </g>)}
-      </svg>
-      {enabled && graph.branches.length > 0 && <canvas data-sculpture-canvas aria-label="项目轨迹：每条金属轨道代表一个项目，光点对应最近的公开记录" aria-describedby="sculpture-instruction"></canvas>}
-      <div class="growth-tooltip" data-growth-tooltip hidden aria-hidden="true"><time></time><strong></strong><span></span></div>
-      {!graph.branches.length && <p class="growth-empty">第一条项目记录，将从这里开始。</p>}
-    </div>
+    {graph.branches.length > 0 ? <>
+      <div class="atlas-stage" data-atlas-stage aria-label="等轴叠层项目卡片">
+        <div class="atlas-registration" aria-hidden="true"><span>INDEX / 01—{String(graph.branches.length).padStart(2,'0')}</span><span>ARCHIVE<br />IN MOTION</span></div>
+        <div class="atlas-stack">
+          {graph.branches.map((branch, index) => <a href={branch.url} class="atlas-card"
+            style={`--i:${index};--center:${index-(graph.branches.length-1)/2};--z:${index*7}px;--layer:${index+1}`}
+            data-atlas-card={index} data-active={String(index === initial?.branch)}>
+            <span class="atlas-card-number">{String(index + 1).padStart(2,'0')} <small>/ PROJECT</small></span>
+            <span class="atlas-card-name">{branch.title}</span>
+            <span class="atlas-card-mark" aria-hidden="true">{visibleGrowthRecords(branch).map(() => <i></i>)}</span>
+          </a>)}
+        </div>
+      </div>
+      <div class="atlas-dock" aria-label="项目与记录选择器">
+        <div class="atlas-direct" aria-label="按编号选择项目">
+          {graph.branches.map((branch,index) => <a href={branch.url} data-atlas-quick={index}
+            aria-label={`${String(index+1).padStart(2,'0')} ${branch.title}`} data-active={String(index === initial?.branch)}>{String(index+1).padStart(2,'0')}</a>)}
+        </div>
+        <div class="atlas-records" data-atlas-records aria-label="当前项目的记录" hidden></div>
+        <div class="atlas-tip" data-atlas-tip hidden aria-hidden="true"><time></time><strong></strong><p></p></div>
+      </div>
+    </> : <p class="growth-empty">第一条项目记录，将从这里开始。</p>}
     <figcaption id="sculpture-caption">
-      <span id="sculpture-instruction"><a href="#project-records" data-growth-preview>{activeBranch?.title ?? '项目轨迹'} <span aria-hidden="true">↘</span></a><span class="sculpture-instruction">轨道对应项目 · 光点对应最近记录</span><span class="sculpture-instruction" data-runtime-hint hidden>拖动旋转 · 点光点读记录 · Enter 开目录</span></span>
-      {enabled && graph.branches.length > 0 && <div class="sculpture-controls" hidden><button type="button" data-sculpture-shape aria-pressed="false">展开轨道 ↗</button><button type="button" data-sculpture-pause aria-pressed="false">暂停转动 Ⅱ</button></div>}
+      <span id="sculpture-instruction"><a href={activeBranch?.url ?? '/projects/'} data-growth-preview><span data-atlas-title>{activeBranch?.title ?? '项目轨迹'}</span><span aria-hidden="true">↗</span></a>
+        <span class="sculpture-instruction" data-atlas-caption>{activeRecord ? `${activeRecord.title} · ${activeBranch?.total ?? 0} 条记录` : '项目轨迹'}</span>
+        <span class="sculpture-instruction" data-runtime-hint hidden>点击卡片选项目 · 悬停或轻触圆点读记录</span>
+      </span>
+      {enabled && graph.branches.length > 0 && <div class="sculpture-controls" hidden>
+        <button type="button" data-sculpture-shape aria-pressed="false">展开轨道 ↗</button>
+        <button type="button" data-sculpture-pause aria-pressed="false">暂停转动 Ⅱ</button>
+      </div>}
     </figcaption>
   </figure>
   {activeBranch && activeRecord && <details class="growth-archive" id="project-records" aria-labelledby="growth-archive-title">
-    <summary class="growth-archive-toggle"><span id="growth-archive-title">完整轨道记录</span><span class="index-label">PROJECT NOTES <b aria-hidden="true">＋</b></span></summary>
-    <div class="growth-archive-heading"><div><span class="index-label">PROJECT NOTES / 公开记录</span><h2>每一步，都有记录。</h2></div><p>选择一个项目，翻阅它的进展。<br />轨道仅显示最近 6 条，完整记录在这里按页阅读。</p></div>
+    <summary class="growth-archive-toggle"><span id="growth-archive-title">叠层项目记录</span><span class="index-label">PROJECT NOTES <b aria-hidden="true">＋</b></span></summary>
+    <div class="growth-archive-heading"><div><span class="index-label">PROJECT NOTES / 公开记录</span><h2>每一步，都有记录。</h2></div><p>选择一个项目，翻阅它的进展。<br />卡片仅显示最近 6 条，完整记录在这里按页阅读。</p></div>
     <div class="growth-reader-grid">
       <aside class="growth-project-picker" aria-label="项目列表">
-        <div class="growth-projects" role="group" aria-label="选择项目轨道" hidden>
+        <div class="growth-projects" role="group" aria-label="选择项目" hidden>
           {graph.branches.map((branch, index) => <button type="button" data-growth-project={index} aria-pressed={index === initial!.branch}><span>{String(index + 1).padStart(2, '0')}</span><span>{branch.title}<small>{branch.total} 条记录</small></span><span aria-hidden="true">→</span></button>)}
         </div>
         <div class="growth-projects-static">{graph.branches.map(branch => <a href={branch.url}>{branch.title} ↗</a>)}</div>
@@ -63,22 +71,18 @@ const path = (branch: number) => Array.from({ length: 81 }, (_, i) => {
     </div>
     <details class="growth-records-index">
       <summary>查看全部记录目录 <span aria-hidden="true">＋</span></summary>
-      <p>日期表示已公开的里程碑或文章修订。轨道长度、节点间距和记录数量不代表项目质量。</p>
+      <p>日期表示已公开的里程碑或文章修订。卡片位置和记录数量不代表项目质量。</p>
       <div class="growth-index-grid">{graph.branches.map((branch, index) => <section><h3><a href={branch.url}>{String(index + 1).padStart(2, '0')} / {branch.title}</a><span>{branch.total} 条记录</span></h3><ol>{branch.records.map(record => <li><a href={record.url} data-growth-record={record.id}><time datetime={record.date}>{record.date}</time><span>{record.title}</span><small>{record.kind} ↗</small></a></li>)}</ol></section>)}</div>
     </details>
   </details>}
 </div>
 <script>
-  import { mountSculpture } from '../scripts/sculpture';
-  const disposers = [...document.querySelectorAll<HTMLElement>('[data-sculpture]')].map(mountSculpture);
+  import { mountGlassAtlas } from '../scripts/glass-atlas';
+  const dispose = [...document.querySelectorAll<HTMLElement>('[data-glass-atlas]')].map(mountGlassAtlas);
   const archive = document.querySelector<HTMLDetailsElement>('details#project-records');
   const lifetime = new AbortController();
   const openHash = () => { if (archive && location.hash === '#project-records') archive.open = true; };
   openHash();
   window.addEventListener('hashchange', openHash, { signal: lifetime.signal });
-  document.addEventListener('click', (event) => {
-    if (archive && event.target instanceof Element && event.target.closest('a[href="#project-records"]') &&
-      !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) archive.open = true;
-  }, { signal: lifetime.signal });
-  document.addEventListener('astro:before-swap', () => { lifetime.abort(); disposers.forEach((dispose) => dispose?.()); }, { once: true });
+  document.addEventListener('astro:before-swap', () => { lifetime.abort(); dispose.forEach((fn) => fn()); }, { once: true });
 </script>
