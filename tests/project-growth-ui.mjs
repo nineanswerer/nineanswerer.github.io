@@ -16,7 +16,7 @@ export async function checkProjectGrowth({page,browser,base,output,checks}) {
       const box=await link.boundingBox();assert(box&&box.width>=44&&box.height>=44);
     }
     const src=await cards.evaluateAll(els=>els.map(el=>getComputedStyle(el).transform));
-    assert(src.every(t=>t.startsWith('matrix3d(')), 'CSS transforms should remain 3D');
+    assert(src.every(t=>width>768 ? t.startsWith('matrix3d(') : t==='none'), 'Atlas is 3D only above 768px');
     if([1440,390].includes(width))await page.locator('.kinetic-sculpture').screenshot({path:path.join(output,'atlas-glass-'+width+'.png')});
   }
   await page.setViewportSize({width:1440,height:1000});

@@ -22,12 +22,28 @@ const isActive = (href: string) => href === '/' ? path === '/' : path.startsWith
       </button>
       <details class="mobile-nav">
         <summary aria-label="展开导航"><span></span><span></span></summary>
-        <nav aria-label="移动端导航">{navigation.map((item) => <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}<span>↗</span></a>)}</nav>
+        <nav aria-label="移动端导航">{navigation.map((item, index) => <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}><span class="mobile-nav-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><span>{item.label}</span><span>↗</span></a>)}</nav>
       </details>
     </div>
   </div>
 </header>
 <script>
+  const mobileMenu = document.querySelector<HTMLDetailsElement>('.mobile-nav');
+  const compact = window.matchMedia('(max-width:768px)');
+  if (mobileMenu) {
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !mobileMenu.open) return;
+      mobileMenu.open = false;
+      mobileMenu.querySelector('summary')?.focus();
+    });
+    document.addEventListener('click', (event) => {
+      if (mobileMenu.open && event.target instanceof Node && !mobileMenu.contains(event.target)) mobileMenu.open = false;
+    });
+    mobileMenu.querySelector('nav')?.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) mobileMenu.open = false;
+    });
+    compact.addEventListener('change', () => { if (!compact.matches) mobileMenu.open = false; });
+  }
   document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
     button.addEventListener('click', () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

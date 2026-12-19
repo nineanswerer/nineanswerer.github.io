@@ -159,3 +159,40 @@
 .atlas-glass .sculpture-controls button:disabled{cursor:default;opacity:.8}
 @container(max-width:350px){.atlas-stage{height:362px}.atlas-card{width:63%;top:calc(5.5% + var(--i)*13%)}.atlas-card-number{inset-inline-start:9px}.atlas-card-name{left:9px}.atlas-records{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.atlas-stack{animation:none}.atlas-card{transition:none}}
+
+
+/* A flat, legible list at mobile sizes; normal links remain usable without JS. */
+@media (max-width:768px) {
+  .atlas-glass .atlas-stage { height: auto; background: #090909; overflow: visible; }
+  .atlas-stage .atlas-registration { display: none; }
+  .atlas-stage .atlas-stack {
+    position: static; display: grid; gap: 6px; padding: 10px 3px;
+    perspective: none; transform-style: flat; transform: none; animation: none;
+  }
+  .atlas-stage .atlas-card {
+    position: relative; inset: auto; display: grid; grid-template-columns: 2.25rem minmax(0,1fr) auto;
+    align-items: center; gap: 8px; width: 100%; height: auto; min-height: 49px; padding: 9px 10px;
+    color: #e0e0d9; background: #141414; transform: none; transition: none;
+    backdrop-filter: none; box-shadow: none; opacity: 1; z-index: auto;
+  }
+  .atlas-stage .atlas-card[data-active="true"] { color: #fff; background: #1a1d12; border-color: var(--atlas-acid); box-shadow: none; z-index: auto; }
+  .atlas-stage .atlas-card:focus-visible { z-index: 1; outline-offset: 1px; }
+  .atlas-card .atlas-card-number, .atlas-card .atlas-card-name, .atlas-card .atlas-card-mark { position: static; inset: auto; }
+  .atlas-card .atlas-card-number { font-size: 13px; }
+  .atlas-card-number small { display: none; }
+  .atlas-card .atlas-card-name { font-size: clamp(13px,2.4vw,17px); }
+  .atlas-card .atlas-card-mark { gap: 3px; }
+  .atlas-card .atlas-card-mark::before { display: none; }
+  .atlas-card .atlas-card-mark i { flex: 0 0 4px; }
+  .atlas-glass .atlas-dock { display: grid; grid-template-columns: minmax(0,1fr); }
+  .atlas-dock .atlas-direct { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); width: 100%; }
+  .atlas-dock .atlas-direct a { min-width: 0; height: 44px; }
+  .atlas-dock .atlas-records { max-inline-size: 100%; }
+  .atlas-dock .atlas-tip { max-width: 100%; overflow-wrap: anywhere; }
+  .atlas-glass #sculpture-instruction { min-width: 0; overflow-wrap: anywhere; }
+  .atlas-glass .sculpture-controls [data-sculpture-pause] { display: none; }
+  [data-shape="spread"] .atlas-stage .atlas-stack { gap: 12px; }
+}
+@media (max-width:335px) {
+  .atlas-glass .atlas-card .atlas-card-mark { display: none; }
+}

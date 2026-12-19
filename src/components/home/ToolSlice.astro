@@ -46,4 +46,12 @@ const copy = {
   .steps span:last-child { color: var(--slice-accent); border-color: #85995d; }
   .steps b { color: var(--slice-accent); font-weight: 400; }
   @media (max-width:720px) { .tool-slice.flow { grid-column: 2/-1; grid-row: 2; } }
+  @media (max-width:768px) {
+    .tool-slice:not(.flow) { width: min(89%,510px); }
+    .slice-payload { min-width: 0; padding: clamp(8px,2vw,16px); overflow-wrap: anywhere; }
+    .snippet span { font-size: 9px; }
+    .slice-payload code { display: block; }
+    .conflict { flex-wrap: wrap; }
+    .steps { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.4fr); }
+  }
 </style>
