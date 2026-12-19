@@ -12,6 +12,8 @@ stack: [JavaScript, WebGL, GLSL, Web Audio]
 repo: https://github.com/nineanswerer/solaris-drift-starpost
 release: https://nineanswerer.github.io/solaris-drift-starpost/
 order: 2
+category: games
+releaseLabel: "网页试玩"
 presentation:
   kind: generic
   eyebrow: "WEBGL FLIGHT GAME"

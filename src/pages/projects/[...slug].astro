@@ -25,8 +25,8 @@ const interfaceArticle = relatedWriting.find((item) => item.id === 'storagescope
       <p class="project-lede">{data.tagline}</p>
       <p class="project-summary">{data.description}</p>
       <div class="button-row">
-        <a class="button" href={data.repo} target="_blank" rel="noreferrer">查看源代码 <span>↗</span></a>
-        {data.release && <a class="button secondary" href={data.release} target="_blank" rel="noreferrer">获取发布版 <span>↗</span></a>}
+        {data.repo && <a class="button" href={data.repo} target="_blank" rel="noreferrer">查看源代码 <span>↗</span></a>}
+        {data.release && <a class:list={['button', { secondary: Boolean(data.repo) }]} href={data.release} target="_blank" rel="noreferrer">{data.releaseLabel ?? '获取发布版'} <span>↗</span></a>}
       </div>
       <div class="project-meta-grid">
         <div class="meta-cell"><span>ROLE / 职责</span><p>{data.role}</p></div>
@@ -60,6 +60,6 @@ const interfaceArticle = relatedWriting.find((item) => item.id === 'storagescope
         </li>)}
       </ul>
     </section>}
-    <div class="project-footer-links"><a class="text-link" href="/projects/">返回项目架 →</a><a class="text-link" href={data.repo} target="_blank" rel="noreferrer">在 GitHub 查看当前实现 ↗</a></div>
+    <div class="project-footer-links"><a class="text-link" href="/projects/">返回项目架 →</a>{data.repo && <a class="text-link" href={data.repo} target="_blank" rel="noreferrer">在 GitHub 查看当前实现 ↗</a>}</div>
   </div>
 </BaseLayout>

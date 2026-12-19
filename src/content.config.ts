@@ -15,8 +15,10 @@ const projects = defineCollection({
     status: z.string(),
     role: z.string(),
     stack: z.array(z.string()),
-    repo: z.url(),
+    category: z.enum(['games', 'tools', 'media', 'cases']).default('tools'),
+    repo: z.url().optional(),
     release: z.url().optional(),
+    releaseLabel: z.string().optional(),
     order: z.number().default(10),
     presentation: z.object({
       kind: z.enum(['generic', 'translation', 'extraction', 'flow']).default('generic'),

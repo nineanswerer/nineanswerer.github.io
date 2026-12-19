@@ -101,8 +101,10 @@ collections:
       - { label: 当前状态, name: status, widget: string }
       - { label: 我的职责, name: role, widget: string }
       - { label: 技术栈, name: stack, widget: list }
-      - { label: 源码地址, name: repo, widget: string, hint: 填写完整的 https:// 地址。 }
+      - { label: 项目分类, name: category, widget: select, options: [games, tools, media, cases], default: tools, required: false }
+      - { label: 源码地址, name: repo, widget: string, required: false, hint: 没有公开源码时留空。 }
       - { label: 发布地址, name: release, widget: string, required: false, hint: 填写完整的 https:// 地址；没有发布地址可留空。 }
+      - { label: 发布入口文案, name: releaseLabel, widget: string, required: false }
       - { label: 排序, name: order, widget: number, value_type: int, default: 10, hint: 数字越小，项目列表中的位置越靠前。 }
       - { label: 贡献说明, name: contribution, widget: text, required: false, hint: 直接说明你和协作者分别完成了什么。 }
       - label: 验证数字

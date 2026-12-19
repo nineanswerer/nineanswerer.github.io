@@ -2,17 +2,36 @@
 import { getPublishedProjects } from '../../content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-const projects = (await getPublishedProjects()).sort((a, b) => a.data.order - b.data.order);
+const projects = await getPublishedProjects();
+const labels = [
+  { id: 'games', title: '游戏与互动', label: 'GAMES & INTERACTION', intro: '可试玩的游戏、本地交互原型和动作实验。' },
+  { id: 'tools', title: '软件与自动化', label: 'SOFTWARE & AUTOMATION', intro: '能下载的工具、个人工作流和可复核的评测。' },
+  { id: 'media', title: '影像与动态壁纸', label: 'MOTION & MEDIA', intro: '工坊作品、影片与制作手记。' },
+  { id: 'cases', title: '建模与工程案例', label: 'MODELING & CASE STUDIES', intro: '从需求到验证的工程记录，原型和示意会明确标注。' },
+];
+const sections = labels.map((entry) => ({ ...entry, projects: projects.filter((p) => p.data.category === entry.id) })).filter((entry) => entry.projects.length);
 ---
-<BaseLayout title="项目" description="九术的项目架：桌面磁盘分析、本地化工作流、浏览器自动化与开源派生工具的真实开发复盘。">
+<BaseLayout title="项目" description="九术的项目架：游戏与互动、软件与自动化、影像与动态壁纸、建模与工程案例。">
   <div class="shell">
     <header class="page-header index-header">
-      <div><span class="eyebrow">PROJECT SHELF / 项目</span><h1>做过的东西，<br />放在这个架子上。</h1></div>
-      <div class="page-intro"><p>每个项目都介绍问题、职责、方案、证据和验证边界。</p><span class="eyebrow">{projects.length} 个项目 / 持续修理中</span></div>
+      <div><span class="eyebrow">PROJECT SHELF / 项目</span><h1>做过的东西，<br />留下来的证据。</h1></div>
+      <div class="page-intro"><p>试玩、下载、原型与复盘放在一起，但不把试作写成正式交付。</p><span class="eyebrow">{projects.length} 个项目 / 按类型整理</span></div>
     </header>
-    <section class="page-content" aria-label="全部项目">
-      <div class="page-meta"><span>符号 / 名称 / 职责 / 实现</span><span>点进一个项目，读它的开发复盘</span></div>
-      <div class="project-list">{projects.map((project, index) => <ProjectCard project={project} index={index} />)}</div>
-    </section>
+    <div class="page-content project-catalog">
+      <nav class="button-row catalog-jump" aria-label="项目分类">
+        {sections.map((entry) => <a class="button secondary" href={'#' + entry.id}>{entry.title} <span aria-label={entry.projects.length + ' 项'}>{entry.projects.length}</span></a>)}
+      </nav>
+      {sections.map((entry) => <section class="catalog-section" id={entry.id} aria-labelledby={entry.id + '-title'}>
+        <div class="section-heading"><div><span class="eyebrow">{entry.label}</span><h2 id={entry.id + '-title'}>{entry.title}</h2><p>{entry.intro}</p></div></div>
+        <div class="project-list">{entry.projects.map((project) => <ProjectCard project={project} index={projects.indexOf(project)} />)}</div>
+      </section>)}
+    </div>
   </div>
 </BaseLayout>
+<style>
+  .catalog-jump { margin: 0 0 2rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .catalog-jump a span { font-variant-numeric: tabular-nums; }
+  .catalog-section { scroll-margin-top: 6rem; margin-bottom: clamp(2.5rem, 6vw, 5rem); }
+  .catalog-section .section-heading { margin-bottom: 1rem; }
+  .catalog-section .section-heading p { margin: .5rem 0 0; }
+</style>
